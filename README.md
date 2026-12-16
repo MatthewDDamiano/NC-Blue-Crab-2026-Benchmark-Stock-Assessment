@@ -2,7 +2,7 @@
 
 New branch added: December 2026 reconfiguration
 
-Running the model works the same way using the same project file, but uses updated "..._reconfig.R" files and new .csvs. 
+Running the model works the same way using the same project file, but uses updated "..._reconfig.R" files and BC_catch_2seas_reconfig_mil.csv and BC_survey_2seas_reconfig_rescale.csv files. 
 
 11-12-2026 Please note that this model framework and results obtained from it are preliminary and subject to change. Additional analyses are currently underway as part of the peer review process. 
 
