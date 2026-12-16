@@ -40,25 +40,77 @@ lines(size_bm, report$Fleet_selectivity[1,], col = "black", lwd = 1.5)
 legend("topleft", cex = 0.8, c("Initial", "Estimated"), col=c("red","black"), lty = 1)
 plot(size_bm, survey_sels, type = "b",col = "red", ylab = "Survey selectivity (season 1)", xlab = "Size (mm)",ylim=c(0,1))
 lines(size_bm, report$Index_selectivity[1,], col = "black", lwd = 1.5)
-plot(size_bm, survey_sels_s2, type = "b", col = "red", ylab = "Survey selectivity (season 2)", xlab = "Size (mm)",ylim=c(0,1))
+plot(size_bm, survey_sels, type = "b", col = "red", ylab = "Survey selectivity (season 2)", xlab = "Size (mm)",ylim=c(0,1))
 lines(size_bm, report$Index_selectivity[(n_t+1),], col = "black", lwd = 1.5)
+
+full.F <- array(NA, dim = c(38,2,23))
+for(i in 1:38){
+  for(s in 1:2){
+  full.F[i,s,] <- report$Fishing_Mortality[s,i]*report$Fleet_selectivity[1,]
+    }
+  }
+rowSums(full.F[,1,])
 
 # Some calculated quantities
 N.est <- rowSums(report$Abundance_at_Size)
 N.est.sum <- N.est[1:n_t]+N.est[(n_t+1):(n_t*2)]
-F_annual <- c((report$Fishing_Mortality[1,1:42] + report$Fishing_Mortality[2,1:42]),geomean(report$Fishing_Mortality[1,41:43])+(geomean(report$Fishing_Mortality[2,41:43])))
+F_annual <- c((report$Fishing_Mortality[1,1:37] + report$Fishing_Mortality[2,1:37]),geomean(report$Fishing_Mortality[1,36:38])+(geomean(report$Fishing_Mortality[2,36:38])))
+# try another way...
+F_annual.sd <- sd(F_annual)
+F_annual.se <- F_annual.sd/sqrt(length(F_annual))
+F_annual.upper.CI <- F_annual + 1.96*F_annual.se
+F_annual.lower.CI <- F_annual - 1.96*F_annual.se
+f.est.s1 <- report$Fishing_Mortality[1,]
+f.sd.s1 <- sd(f.est.s1)
+f.se.s1 <- f.sd.s1/sqrt(length(f.est.s1))
+f.upper.s1 <- f.est.s1 + 1.96*f.se.s1
+f.lower.s1 <- f.est.s1 - 1.96*f.se.s1
+# plot(f.est.s1, type = "l", col = "red")
+# lines(f.upper.s1)
+# lines(f.lower.s1)
+f.est.s2 <- report$Fishing_Mortality[2,]
+f.sd.s2 <- sd(f.est.s2)
+f.se.s2 <- f.sd.s2/sqrt(length(f.est.s2))
+f.upper.s2 <- f.est.s2 + 1.96*f.se.s2
+f.lower.s2 <- f.est.s2 - 1.96*f.se.s2
+# plot(f.est.s2, type = "l", col = "red")
+# lines(f.upper.s2)
+# lines(f.lower.s2)
+# f.tot <- f.est.s1+f.est.s2
+# f.upper.tot <- f.upper.s1 + f.upper.s2
+# f.lower.tot <- f.lower.s1 + f.lower.s2
+# plot(f.tot, type = "l", col = "red", ylim = c(0,max(f.upper.tot)))
+# lines(f.upper.tot)
+# lines(f.lower.tot)
+rec.se <- par_est$std$PbdvLogRecruitDevs
+rec.upper.CI <- exp((par_est$est$`PbnvLogRSPara[1]`+par_est$est$PbdvLogRecruitDevs)+(1.96*rec.se))
+rec.lower.CI <- exp((par_est$est$`PbnvLogRSPara[1]`+par_est$est$PbdvLogRecruitDevs)-(1.96*rec.se))
+#95% CIs for SSB
+ssb.se <- par_est$std$SSB_out
+ssb.upper.CI <- report$Spawning_stock_Biomass + 1.96*ssb.se
+ssb.lower.CI <- report$Spawning_stock_Biomass - 1.96*ssb.se
 
 # Vital rates plot: recruitment, abundance, SSB, F (season one), F (season two), F (annual)
 windows(10,10)
-par(mar=c(4,4,4,4))
-par(mfrow=c(2,3))
-plot(years,c(report$recruitment_Pred[1:42]*10,geomean(report$recruitment_Pred[41:43]*10)), type = "o",  col = "black",lwd = 1.5, ylab = "Recruits (million crabs)", xlab = "Years",main = "Recruitment",ylim = c(0, max(report$recruitment_Pred*10)))
-plot(years,c(N.est.sum[1:42]*10,geomean(N.est.sum[41:43]*10)), type = "o",  col = "black", lwd = 1.5, xlab = "Years", ylab = "Abundance (million crabs)", main = "Abundance", ylim = c(0, max(N.est.sum*10)))
-plot(years,report$Spawning_stock_Biomass, type = "o",  col = "black", lwd = 1.5, xlab = "Years", ylab = "SSB (1000 mt)", main = "Spawning Stock Biomass", ylim = c(0, max(report$Spawning_stock_Biomass)))
-plot(years,report$Fishing_Mortality[1,], type = "o", lwd = 1.5, col = "black", ylab = "F (season 1)", xlab = "Years", main = "Season 1 Fishing Mortality") #, ylim = c(0,1.0))
-plot(years,report$Fishing_Mortality[2,], type = "o", lwd = 1.5, col = "black", ylab = "F (season 2)", xlab = "Years", main = "Season 2 Fishing Mortality") #, ylim = c(0,1.0))
-plot(years, F_annual, type = "o", lwd = 1.5, col = "black", ylab = "F (annual)", xlab = "Years", main = "Total annual fishing mortality") #, ylim = c(0,1.0))
+par(mar=c(1,3,3,2))
+par(mfrow=c(1,3))
+plot(years,c(report$recruitment_Pred[1:37]*10,geomean(report$recruitment_Pred[36:38]*10)), type = "l",  col = "black",lwd = 1.5, ylab = "Recruits (million crabs)", xlab = "Years",main = "Recruitment",ylim = c(0, max(rec.upper.CI*10)))
+lines(years, rec.upper.CI*10, lty = "dashed")
+lines(years, rec.lower.CI*10, lty = "dashed")
+plot(years,c(N.est.sum[1:37]*10,geomean(N.est.sum[36:38]*10)), type = "l",  col = "black", lwd = 1.5, xlab = "Years", ylab = "Abundance (million crabs)", main = "Abundance", ylim = c(0, max(N.est.sum*10)))
+plot(years,report$Spawning_stock_Biomass, type = "l",  col = "black", lwd = 1.5, xlab = "Years", ylab = "SSB (1000 mt)", main = "Spawning Stock Biomass", ylim = c(0, max(ssb.upper.CI)))
+lines(years, ssb.upper.CI, lty = "dashed")
+lines(years, ssb.lower.CI, lty = "dashed")
 
+plot(years,report$Fishing_Mortality[1,], type = "l", lwd = 1.5, col = "black", ylab = "F (season 1)", xlab = "Years", main = "Season 1 Fishing Mortality", ylim = c(0,max(f.upper.s1)))
+lines(years, f.upper.s1, lty = "dashed")
+lines(years, f.lower.s1, lty = "dashed")
+plot(years,report$Fishing_Mortality[2,], type = "l", lwd = 1.5, col = "black", ylab = "F (season 2)", xlab = "Years", main = "Season 2 Fishing Mortality", ylim = c(0,max(f.upper.s2)))
+lines(years, f.upper.s2, lty = "dashed")
+lines(years, f.lower.s2, lty = "dashed")
+plot(years, F_annual, type = "l", lwd = 1.5, col = "black", ylab = "F (annual)", xlab = "Years", main = "Total annual fishing mortality", ylim = c(0,max(F_annual.upper.CI)))
+lines(years, F_annual.upper.CI, lty = "dashed")
+lines(years, F_annual.lower.CI, lty = "dashed")
 # Get stock status
 ssb.f0 <- EquiSSBFun(spr.f0,1,1) # SSBF0
 ssb.fterm <- EquiSSBFun(spr.term,1,1) #SSBFterminal year
@@ -69,30 +121,69 @@ ssb.ftarg <- EquiSSBFun(spr.ftarg,1,1)  # SSB 75% F40
 spr.f20 <- SPRFunc((BRPsummary[1,'FThreshSpr']),n_t,0,0) #SPR F20
 ssb.f20 <- EquiSSBFun(spr.f20,1,1) # SSBF20, almost exactly the same as 50% of SSBF40
 
-#95% CIs for SSB
-ssb.se <- par_est$std$SSB_out
-ssb.upper.CI <- report$Spawning_stock_Biomass + 1.96*ssb.se
-ssb.lower.CI <- report$Spawning_stock_Biomass - 1.96*ssb.se
-
 # Plot stock status
 windows(10,10)
 par(mfrow=c(1,2))
-plot(years, F_annual, type = "o", lwd = 1.5, col = "black", ylab = "Total F (annual)", xlab = "Years", ylim=c(0,1.5))
+# plot(years, F_annual, type = "l", lwd = 1.5, col = "black", ylab = "Total F (annual)", xlab = "Years", ylim=c(0,1.5))
+# lines(years, F_annual.upper.CI, lty = "dashed")
+# lines(years, F_annual.lower.CI, lty = "dashed")
+# lines(years, BRPsummary[,'FTargetSpr'], col = "blue")
+# lines(years, BRPsummary[,'FTargetSpr']*0.75, col = "green")
+# # lines(years, BRPsummary[,'FThreshSpr'], col = "red")
+# legend("topleft", cex = 0.6, c("F40", "75%F40"), col=c("blue","green"), lty = 1)
+# plot(years, report$Spawning_stock_Biomass, type = "l", lwd = 1.5, col = "black", ylab = "Spawning stock biomass (1000 mt)", xlab = "Years",, ylim=c(0,max(ssb.upper.CI)))
+# lines(years, ssb.upper.CI, lty = "dashed")
+# lines(year, ssb.lower.CI, lty = "dashed")
+# lines(years, rep(ssb.fthresh,n_t), col = "blue")
+# lines(years, rep(ssb.ftarg,n_t), col = "green")
+# lines(years, rep(ssb.f20,n_t), col = "red")
+# lines(years, rep((0.5*ssb.fthresh),n_t), col = "black")
+# lines(years, rep((0.25*ssb.f0), n_t), col = "orange") # 25% SSBF0
+# lines(years, rep((0.75*ssb.fthresh), n_t), col = "pink") # 75% SSBF40
+# legend("topright", cex = 0.6, c("SSBF40", "SSB 75%F40", "SSBF20", "50% SSBF40", "25% SSBF0", "75% SSBF40"), col=c("blue","green", "red","black", "orange", "pink"), lty = 1)
+
+
+par(mfrow=c(1,2))
+plot(years, F_annual, type = "l", lwd = 1.5, col = "black", ylab = "Total F (annual)", xlab = "Years", ylim=c(0,1.5))
+lines(years, F_annual.upper.CI, lty = "dashed")
+lines(years, F_annual.lower.CI, lty = "dashed")
 lines(years, BRPsummary[,'FTargetSpr'], col = "blue")
 lines(years, BRPsummary[,'FTargetSpr']*0.75, col = "green")
 # lines(years, BRPsummary[,'FThreshSpr'], col = "red")
 legend("topleft", cex = 0.6, c("F40", "75%F40"), col=c("blue","green"), lty = 1)
-plot(years, report$Spawning_stock_Biomass, type = "l", lwd = 1.5, col = "red", ylab = "Spawning stock biomass (1000 mt)", xlab = "Years",, ylim=c(0,max(report$Spawning_stock_Biomass)))
-lines(years, ssb.upper.CI, type = "b")
-lines(year, ssb.lower.CI, type = "b")
+plot(years, report$Spawning_stock_Biomass, type = "l", lwd = 1.5, col = "black", ylab = "Spawning stock biomass (1000 mt)", xlab = "Years",, ylim=c(0,max(ssb.upper.CI)))
+lines(years, ssb.upper.CI, lty = "dashed")
+lines(year, ssb.lower.CI, lty = "dashed")
 lines(years, rep(ssb.fthresh,n_t), col = "blue")
 lines(years, rep(ssb.ftarg,n_t), col = "green")
 # lines(years, rep(ssb.f20,n_t), col = "red")
 lines(years, rep((0.5*ssb.fthresh),n_t), col = "black")
 # lines(years, rep((0.25*ssb.f0), n_t), col = "orange") # 25% SSBF0
 # lines(years, rep((0.75*ssb.fthresh), n_t), col = "pink") # 75% SSBF40
-legend("topright", cex = 0.6, c("SSB", "SSBF40", "SSB 75%F40", "50% SSBF40"), col=c("red", "blue","green", "black" ), lty = 1)
+legend("topright", cex = 0.6, c("SSBF40", "SSB 75%F40", "50% SSBF40"), col=c("blue","green", "black"), lty = 1)
 
+# Calculate CIs for log-scale recruitment and Fdevs
+# extract SEs from std object
+# r.bc <- exp((sd_Rdevs^2)/2.0)
+
+# f.se <- as.numeric(par_est$std[1:86])
+# f.est <- as.numeric(par_est$est[1:86])
+# # f.sd <- sd(f.est) # log sd for Fdevs
+# # f.bc <- exp(f.sd^2 / 2.0)
+# f.upper.CI <- f.est+1.96*f.se
+# f.lower.CI <- f.est-1.96*f.se
+
+# Plot log-scale recruitment and F devs with 95% CIs
+# windows(10,10)
+# par(mfrow=c(1,2))
+# plot(seq(1982,2024,1),exp(par_est$est$`PbnvLogRSPara[1]`+par_est$est$PbdvLogRecruitDevs)*10, lwd = 1.5, type = "l", ylim = c(min(rec.lower.CI*10),max(rec.upper.CI*10)), ylab = "Estimated recruitment (millions of crabs)", xlab = "Years")
+# lines(seq(1982,2024,1),rec.upper.CI*10, lty = "dashed")
+# lines(seq(1982,2024,1),rec.lower.CI*10, lty = "dashed")
+# plot(seq(1982,2024.5,0.5), f.est, type = "l", lwd = 1.5, ylab = "log-scale F deviations", xlab = "Year-season", ylim=c(min(f.lower.CI),max(f.upper.CI)))
+# lines(seq(1982,2024.5,0.5), f.upper.CI, lty = "dashed")
+# lines(seq(1982,2024.5,0.5), f.lower.CI, lty = "dashed")
+# lines(years, log(BRPsummary[,'FTargetSpr']), col = "blue")
+# lines(years, log(BRPsummary[,'FTargetSpr'])*0.75, col = "green")
 
 # calculate dynamic B0 
 # rec_pred <- c(report$recruitment_Pred[1:42],geomean(report$recruitment_Pred[41:43]))
@@ -118,34 +209,15 @@ legend("topright", cex = 0.6, c("SSB", "SSBF40", "SSB 75%F40", "50% SSBF40"), co
 # # Dynamic B0 SSB plot
 # windows(10,10)
 # par(mfrow=c(1,1))
-# plot(years, report$Spawning_stock_Biomass, type = "o", lwd = 1.5, col = "black", ylab = "Spawning stock biomass (1000 mt)", xlab = "Years",, ylim=c(0,max(dSSBF0)))
+# par(mar=c(3,3,3,3))
+# plot(years, report$Spawning_stock_Biomass, type = "o", lwd = 1.5, col = "black", ylab = "Spawning stock biomass (1000 mt)", xlab = "Years", ylim=c(0,max(dSSBF0)))
 # lines(years, dSSBF40, col = "blue")
 # lines(years, dSSB75F40, col = "green")
 # lines(years, 0.5*dSSBF40, col = "black")
 # lines(years, dSSBF0, col = "purple")
 # lines(years, rep((0.5*ssb.fthresh),n_t), col = "red")
-# legend("topright", cex = 0.6, c("dSSBF40", "dSSB 75%F40", "50% dSSBF40", "dSSBF0", "50% sSSBF40"), col=c("blue","green", "black","purple"),lty = 1)
-
-# Calculate CIs for log-scale recruitment and Fdevs
-# extract SEs from std object
-rec.se <- par_est$std$PbdvLogRecruitDevs
-rec.upper.CI <- (par_est$est$`PbnvLogRSPara[1]`+par_est$est$PbdvLogRecruitDevs)+(1.96*rec.se)
-rec.lower.CI <- (par_est$est$`PbnvLogRSPara[1]`+par_est$est$PbdvLogRecruitDevs)-(1.96*rec.se)
-f.se <- as.numeric(par_est$std[1:86])
-f.est <- as.numeric(par_est$est[1:86])
-f.upper.CI <- f.est+1.96*f.se
-f.lower.CI <- f.est-1.96*f.se
-
-# Plot log-scale recruitment and F devs with 95% CIs
-windows(10,10)
-par(mar = c(4,4,4,4))
-par(mfrow=c(1,2))
-plot(seq(1982,2024,1),(par_est$est$`PbnvLogRSPara[1]`+par_est$est$PbdvLogRecruitDevs), lwd = 1.5, type = "l", ylim = c(min(rec.lower.CI),3), ylab = "Log-scale recruitment", xlab = "Years")
-lines(seq(1982,2024,1),rec.upper.CI, lty = "dashed")
-lines(seq(1982,2024,1),rec.lower.CI, lty = "dashed")
-plot(seq(1982,2024.5,0.5), f.est, type = "l", lwd = 1.5, ylab = "log-scale F deviations", xlab = "Year-season", ylim=c(min(f.lower.CI),max(f.upper.CI)))
-lines(seq(1982,2024.5,0.5), f.upper.CI, lty = "dashed")
-lines(seq(1982,2024.5,0.5), f.lower.CI, lty = "dashed")
+# legend("topright", cex = 0.6, c("dSSBF40", "dSSB 75%F40", "50% dSSBF40", "dSSBF0", "50% sSSBF40"), col=c("blue","green", "black","purple","red"),lty = 1)
+# 
 
 # Plot survey index size composition
 windows(10,10)

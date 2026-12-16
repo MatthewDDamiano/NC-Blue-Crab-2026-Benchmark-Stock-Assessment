@@ -173,7 +173,7 @@ EquiSSBFun=function(dvSPR,iRS=1,scen=1) # default is mean recruitment, default s
 	    dvR = alpha*dvSPR
 	  }
 	  if(scen==3){
-	    alpha = geomean(report$recruitment_Pred[39:43]) # assume productivity of last 5 years of the assessment
+	    alpha = geomean(report$recruitment_Pred[41:43]) # assume productivity of last 5 years of the assessment
 	    dvR = alpha*dvSPR
 	  }
 	}

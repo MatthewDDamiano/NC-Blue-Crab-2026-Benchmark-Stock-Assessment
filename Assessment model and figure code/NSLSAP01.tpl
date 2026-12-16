@@ -852,7 +852,7 @@ DATA_SECTION
                // DmWeightAtSize(i,j)=0.5*pow(DvSizeBinData(j-1),DmWeightAB(j,3))*DmWeightAB(i,2);
                 //DmWeightAtSize(i,j)+=0.5*pow(DvSizeBinData(j),DmWeightAB(j,3))*DmWeightAB(i,2);
                 DmWeightAtSize(i,j)=pow((DvSizeBinData(j-1)+DvSizeBinData(j))*0.5,DmWeightAB(i,3))*exp(DmWeightAB(i,2));
-                DmFecundity(i,j)=DmMaturityAtSize(i,j)*DmWeightAtSize(i,j)*0.5;
+                DmFecundity(i,j)=DmMaturityAtSize(i,j)*DmWeightAtSize(i,j);
            } 
         }
         
@@ -4963,7 +4963,6 @@ FUNCTION CalFleetFishingMortality
              }
   //MvSSB_S1=mfexp(-1.0*DnFracYearSSB*Md3Z(1,1));
   //cout<<Md3Z(1,1)<<endl;
-
  #if Debug_Status
    ICHECKDEB(Md3Ftot);
    ICHECKDEB(Md3Z);
@@ -5255,7 +5254,7 @@ FUNCTION CalNumberAtSize
   //cout<<Md3NAS(1,1)<<endl;
   ////////////////////////////////////////////////////////////////////////////////
   sdr_vSSB(1)=elem_prod(Md3NAS(1,1),MvSSB_S1)*DmFecundity(1); 
-  sdr_vSSB2(1)=elem_prod(elem_prod(Md3NAS(1,1),MvSSB_S1),DmWeightAtSize(1))*Md3FemalePropAtSizeP(1,1)*0.5;
+  sdr_vSSB2(1)=elem_prod(elem_prod(Md3NAS(1,1),MvSSB_S1),DmWeightAtSize(1))*Md3FemalePropAtSizeP(1,1);
   //cout<<sdr_vSSB<<endl;
   //cout<<sdr_vSSB2<<endl;
   
@@ -5311,7 +5310,7 @@ FUNCTION CalNumberAtSize
                 //cout<<Md3NAS(1,1)<<endl;
                 //cout<<MmSSB_Y(i)<<endl;
                 
-                sdr_vSSB2(i)=elem_prod(elem_prod(Md3NAS(j,i),MmSSB_S(i)),DmWeightAtSize(i))*Md3FemalePropAtSizeP(1,i)*0.5;
+                sdr_vSSB2(i)=elem_prod(elem_prod(Md3NAS(j,i),MmSSB_S(i)),DmWeightAtSize(i))*Md3FemalePropAtSizeP(1,i);
 
                 if(DvLfiftyParas_Ini(4)<=0&DvRsexParas_Ini(4)<=0)
                 {
@@ -5408,7 +5407,7 @@ FUNCTION CalNumberAtSize_Year
   //cout<<Md3NAS<<endl;
   
   sdr_vSSB(1)=elem_prod(Md3NAS(1,1),MmSSB_Y(1))*DmFecundity(1); 
-  sdr_vSSB2(1)=elem_prod(elem_prod(Md3NAS(1,1),MmSSB_Y(1)),DmWeightAtSize(1))*Md3FemalePropAtSizeP(1,1)*0.5;
+  sdr_vSSB2(1)=elem_prod(elem_prod(Md3NAS(1,1),MmSSB_Y(1)),DmWeightAtSize(1))*Md3FemalePropAtSizeP(1,1);
   
   ////////////////////////////////////////////////////////////////////////////////
 
@@ -5461,7 +5460,7 @@ FUNCTION CalNumberAtSize_Year
              //cout<<MmSSB_Y<<endl;
   
                 sdr_vSSB(i)=elem_prod(Md3NAS(j,i),MmSSB_Y(i))*DmFecundity(i);   //sgwj debug
-                sdr_vSSB2(i)=elem_prod(elem_prod(Md3NAS(j,i),MmSSB_Y(i)),DmWeightAtSize(i))*Md3FemalePropAtSizeP(1,i)*0.5; 
+                sdr_vSSB2(i)=elem_prod(elem_prod(Md3NAS(j,i),MmSSB_Y(i)),DmWeightAtSize(i))*Md3FemalePropAtSizeP(1,i); 
 
                 if(DvLfiftyParas_Ini(4)<=0&DvRsexParas_Ini(4)<=0)
                 {

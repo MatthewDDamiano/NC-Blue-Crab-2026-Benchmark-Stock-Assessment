@@ -29,6 +29,15 @@ get_matu_prop <- function(fe_prop_pars_m,F50,size_bm,n_t) #fe_prop_pars_m is a 1
   return(maturity_m)
 }
 
+get_mas <- function(slope, L50, size_bm, n_t)
+{
+  maturity_m = matrix(NA,nrow=n_t,ncol=length(size_bm))
+  for (t in 1:n_t){
+    maturity_m[t,] = 1/(1+exp(-(size_bm-L50)/slope)) # should create logistic maturity 40x20 matrix for use in popdy equation
+  }
+  return(maturity_m)
+}
+
 # get_fec <- function(fec_pars_m,size_bm,weight_m,n_t){
 #   fec_mat = matrix(NA, nrow = n_t, ncol = length(size_bm))
 #   for(t in 1:n_t){
@@ -330,7 +339,7 @@ pop_dyn <- function(N_init_tot,N_init_comp,F_3d,M_m,SSB_frac_v,maturity_m,weight
         N_3d[1,,1] = N_init_tot*N_init_comp #Starting N numbers by length
         N_3d
         #SSB[1] = sum(N_3d[1,,1]*exp(-SSB_frac_v[1]*(F_temp_year+M_temp_year))*PropFemale_m[1,]*weight_m[1,])
-        SSB[1] = sum(N_3d[1,,1]*exp(-SSB_frac_v[3]*(F_temp_year+M_temp_year))*sex_ratio*maturity_m[1,]*weight_m[1,]) #Problem here is that SSB is a vector; I think it's trying to apply the sum of the first year of mortality and apply it to N to get SSB
+        SSB[1] = sum(N_3d[1,,1]*exp(-SSB_frac_v[3]*(F_temp_year+M_temp_year))*maturity_m[1,]*weight_m[1,]) #Problem here is that SSB is a vector; I think it's trying to apply the sum of the first year of mortality and apply it to N to get SSB
         # -- to match up with assessment model (SSB1 will only be correct when spawning time is within season1)
         SSB
         R[1] = get_R(SSB[1],alpha,beta,indicator)*exp(R_devs_v[1])
@@ -345,12 +354,12 @@ pop_dyn <- function(N_init_tot,N_init_comp,F_3d,M_m,SSB_frac_v,maturity_m,weight
         N_3d
         n_growblock[t-1]
         if(SSB_frac_v[2]==1&n_s>1){
-          SSB[t] = sum(N_3d[t,,1]*exp(-SSB_frac_v[3]*(F_3d[t,,]+M_m[t,]))*sex_ratio*maturity_m[t,]*weight_m[t,])
+          SSB[t] = sum(N_3d[t,,1]*exp(-SSB_frac_v[3]*(F_3d[t,,]+M_m[t,]))*maturity_m[t,]*weight_m[t,])
         }
       }
       
       if(n_s==1&t>1){
-        SSB[t] = sum(N_3d[t,,n_s]*exp(-SSB_frac_v[1]*(F_3d[t,,n_s]+M_m[t,,1]))*sex_ratio*maturity_m[t,]*weight_m[t,])
+        SSB[t] = sum(N_3d[t,,n_s]*exp(-SSB_frac_v[1]*(F_3d[t,,n_s]+M_m[t,,1]))*maturity_m[t,]*weight_m[t,])
       }
     }
   }
@@ -359,7 +368,7 @@ pop_dyn <- function(N_init_tot,N_init_comp,F_3d,M_m,SSB_frac_v,maturity_m,weight
     N_3d[t,,s]=(N_3d[t,,s-1]*exp(-(F_3d[t,,s-1]+M_m[t,,s-1])))%*%grow_3d[,,growblock]+R[t]*R_l_pro
     
     if(s==SSB_frac_v[2]&n_s>1){
-      SSB[t] = sum(N_3d[t,,s]*exp(-SSB_frac_v[3]*(F_3d[t,,s]+M_m[t,,s]))*sex_ratio*maturity_m[t,]*weight_m[t,])
+      SSB[t] = sum(N_3d[t,,s]*exp(-SSB_frac_v[3]*(F_3d[t,,s]+M_m[t,,s]))*maturity_m[t,]*weight_m[t,])
     }
   }
   
