@@ -1,3 +1,9 @@
+12-16-2026
+
+New branch added: December 2026 reconfiguration
+
+Running the model works the same way using the same project file, but uses updated "..._reconfig.R" files and new .csvs. 
+
 11-12-2026 Please note that this model framework and results obtained from it are preliminary and subject to change. Additional analyses are currently underway as part of the peer review process. 
 
 The 2026 North Carolina blue crab (Callinectes sapidus) benchmark stock assessment requires the following:
